@@ -2,14 +2,13 @@
 
 import { RefObject, useState } from 'react';
 import { ChevronRight, Loader2 } from 'lucide-react';
-import { PaymentMethod } from '@/shared/types';
+import { PaymentMethod, WalletProvider } from '@/shared/types';
 import PaymentMethodSelector from './PaymentMethodSelector';
+import { WALLET_PROVIDER_LABELS, WalletProviderSelector } from './WalletProviderSelector';
+import { WALLET_NUMBER_FIELD_ID, WalletNumberField } from './WalletNumberField';
+import { validateWalletNumber } from '../utils/walletNumber';
 
-const METHOD_LABELS: Record<PaymentMethod, string> = {
-  mobile_money: 'Mobile Money',
-  ecocash: 'EcoCash',
-  bank_transfer: 'Bank Transfer',
-};
+const BANK_TRANSFER_LABEL = 'Bank Transfer';
 
 interface PaymentFormProps {
   studentId: string;
@@ -26,10 +25,20 @@ export default function PaymentForm({
   amountInputRef,
   onAuthorize,
 }: PaymentFormProps) {
-  const [selectedMethod, setSelectedMethod] = useState<PaymentMethod>('ecocash');
-  const [phoneNumber, setPhoneNumber] = useState<string>('');
+  const [selectedMethod, setSelectedMethod] = useState<PaymentMethod>('mobile_wallet');
+  const [selectedProvider, setSelectedProvider] = useState<WalletProvider>('ecocash');
+  const [walletNumber, setWalletNumber] = useState<string>('');
+  const [walletNumberError, setWalletNumberError] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [processingLog, setProcessingLog] = useState<string>('');
+
+  const isWalletPayment = selectedMethod === 'mobile_wallet';
+  const providerLabel = WALLET_PROVIDER_LABELS[selectedProvider];
+
+  const handleWalletNumberChange = (digits: string) => {
+    setWalletNumber(digits);
+    setWalletNumberError(null);
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,10 +48,16 @@ export default function PaymentForm({
       return;
     }
 
-    if (!phoneNumber) {
-      alert('Please enter your phone number linked to the selected payment method.');
-      return;
+    if (isWalletPayment) {
+      const error = validateWalletNumber(walletNumber, providerLabel, selectedProvider);
+      setWalletNumberError(error);
+      if (error) {
+        document.getElementById(WALLET_NUMBER_FIELD_ID)?.focus();
+        return;
+      }
     }
+
+    const methodLabel = isWalletPayment ? providerLabel : BANK_TRANSFER_LABEL;
 
     setIsProcessing(true);
     setProcessingLog('Initiating secure gateway...');
@@ -55,7 +70,7 @@ export default function PaymentForm({
           setProcessingLog('Confirming ledger reserves & routing payments...');
           setTimeout(() => {
             setIsProcessing(false);
-            onAuthorize(amountNum, METHOD_LABELS[selectedMethod]);
+            onAuthorize(amountNum, methodLabel);
           }, 600);
         }, 600);
       }, 600);
@@ -76,6 +91,10 @@ export default function PaymentForm({
       <form onSubmit={handleSubmit} className="space-y-8">
         <PaymentMethodSelector selectedMethod={selectedMethod} onSelect={setSelectedMethod} />
 
+        {isWalletPayment && (
+          <WalletProviderSelector selectedProvider={selectedProvider} onSelect={setSelectedProvider} />
+        )}
+
         <div className="space-y-6 pt-4 border-t border-gray-100">
           <label className="font-mono text-[10px] uppercase tracking-widest text-gray-500 font-black block mb-4">
             Step 2: Student Verification
@@ -94,19 +113,15 @@ export default function PaymentForm({
               />
             </div>
 
-            <div className="flex flex-col gap-1.5">
-              <label className="font-mono text-[10px] uppercase tracking-widest text-black font-bold">
-                Phone Number (Linked to Payment)
-              </label>
-              <input
-                type="tel"
-                required
-                placeholder="+263 77 123 4567"
-                className="w-full border border-brand-border p-4 font-mono text-xs text-black focus:border-black focus:outline-none focus:ring-0"
-                value={phoneNumber}
-                onChange={(e) => setPhoneNumber(e.target.value)}
+            {isWalletPayment && (
+              <WalletNumberField
+                provider={selectedProvider}
+                providerLabel={providerLabel}
+                value={walletNumber}
+                onChange={handleWalletNumberChange}
+                error={walletNumberError}
               />
-            </div>
+            )}
 
             <div className="flex flex-col gap-1.5 md:col-span-2">
               <label className="font-mono text-[10px] uppercase tracking-widest text-black font-bold">

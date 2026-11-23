@@ -10,4 +10,6 @@ export interface StudentProfile {
 
 export type UserRole = 'student' | 'merchant' | 'none';
 
-export type PaymentMethod = 'mobile_money' | 'ecocash' | 'bank_transfer';
+export type PaymentMethod = 'mobile_wallet' | 'bank_transfer';
+
+export type WalletProvider = 'ecocash' | 'onemoney' | 'innbucks' | 'omari';

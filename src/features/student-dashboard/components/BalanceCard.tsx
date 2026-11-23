@@ -12,7 +12,7 @@ export default function BalanceCard({ profile, onSettleFullBalance }: BalanceCar
       <div className="absolute top-4 right-4 text-brand-gold opacity-30">
         <Landmark size={24} />
       </div>
-      <h3 className="font-mono text-[10px] uppercase text-gray-400 tracking-wider font-bold mb-1">
+      <h3 className="font-mono text-[14px] uppercase text-gray-400 tracking-wider font-bold mb-1">
         Current Semester Balance Due
       </h3>
       <div className="flex items-baseline gap-1">
