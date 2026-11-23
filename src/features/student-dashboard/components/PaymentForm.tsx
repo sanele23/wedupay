@@ -6,7 +6,10 @@ import { PaymentMethod, WalletProvider } from '@/shared/types';
 import PaymentMethodSelector from './PaymentMethodSelector';
 import { WALLET_PROVIDER_LABELS, WalletProviderSelector } from './WalletProviderSelector';
 import { WALLET_NUMBER_FIELD_ID, WalletNumberField } from './WalletNumberField';
+import { BankTransferPanel } from './BankTransferPanel';
 import { validateWalletNumber } from '../utils/walletNumber';
+import { PAYING_FROM_BANK_FIELD_ID, useBankTransferForm } from '../hooks/useBankTransferForm';
+import { WEDUPAY_SETTLEMENT_ACCOUNT } from '@/lib/mock-data';
 
 const BANK_TRANSFER_LABEL = 'Bank Transfer';
 
@@ -16,6 +19,7 @@ interface PaymentFormProps {
   onAmountChange: (value: string) => void;
   amountInputRef: RefObject<HTMLInputElement | null>;
   onAuthorize: (amountPaid: number, method: string) => void;
+  className?: string;
 }
 
 export default function PaymentForm({
@@ -24,6 +28,7 @@ export default function PaymentForm({
   onAmountChange,
   amountInputRef,
   onAuthorize,
+  className = '',
 }: PaymentFormProps) {
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethod>('mobile_wallet');
   const [selectedProvider, setSelectedProvider] = useState<WalletProvider>('ecocash');
@@ -32,8 +37,17 @@ export default function PaymentForm({
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [processingLog, setProcessingLog] = useState<string>('');
 
+  const bankTransfer = useBankTransferForm(studentId);
+
   const isWalletPayment = selectedMethod === 'mobile_wallet';
   const providerLabel = WALLET_PROVIDER_LABELS[selectedProvider];
+  const parsedAmount = parseFloat(amount);
+  const formattedAmount = parsedAmount > 0 ? `$${parsedAmount.toFixed(2)}` : null;
+
+  const handleMethodSelect = (method: PaymentMethod) => {
+    setSelectedMethod(method);
+    if (method === 'bank_transfer') bankTransfer.ensurePaymentReference();
+  };
 
   const handleWalletNumberChange = (digits: string) => {
     setWalletNumber(digits);
@@ -55,6 +69,9 @@ export default function PaymentForm({
         document.getElementById(WALLET_NUMBER_FIELD_ID)?.focus();
         return;
       }
+    } else if (!bankTransfer.validate()) {
+      document.getElementById(PAYING_FROM_BANK_FIELD_ID)?.focus();
+      return;
     }
 
     const methodLabel = isWalletPayment ? providerLabel : BANK_TRANSFER_LABEL;
@@ -78,18 +95,16 @@ export default function PaymentForm({
   };
 
   return (
-    <div className="border border-brand-border bg-white p-6 md:p-8 relative">
-      <div className="flex items-center gap-3 mb-8">
+    <div className={`border border-brand-border bg-white p-6 relative ${className}`}>
+      <div className="flex items-center gap-3 mb-6">
         <div className="w-8 h-8 bg-black text-white flex items-center justify-center font-mono text-xs font-black">
           1
         </div>
-        <h2 className="font-display text-xl md:text-2xl font-bold tracking-tight text-black">
-          Payment Portal
-        </h2>
+        <h2 className="font-display text-xl md:text-2xl font-bold tracking-tight text-black">Payment Portal</h2>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-8">
-        <PaymentMethodSelector selectedMethod={selectedMethod} onSelect={setSelectedMethod} />
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <PaymentMethodSelector selectedMethod={selectedMethod} onSelect={handleMethodSelect} />
 
         {isWalletPayment && (
           <WalletProviderSelector selectedProvider={selectedProvider} onSelect={setSelectedProvider} />
@@ -146,7 +161,15 @@ export default function PaymentForm({
           </div>
         </div>
 
-        <div className="pt-2">
+        {!isWalletPayment && (
+          <BankTransferPanel
+            account={WEDUPAY_SETTLEMENT_ACCOUNT}
+            form={bankTransfer}
+            formattedAmount={formattedAmount}
+          />
+        )}
+
+        <div className="pt-2 lg:sticky lg:-bottom-6 lg:-mx-6 lg:-mb-6 lg:px-6 lg:pt-4 lg:pb-6 lg:bg-white lg:border-t lg:border-gray-100">
           {isProcessing ? (
             <div className="w-full bg-black text-white p-6 flex flex-col items-center justify-center gap-3 border-sharp-thick font-mono text-xs">
               <Loader2 size={24} className="text-brand-gold animate-spin" />

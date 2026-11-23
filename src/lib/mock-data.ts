@@ -1,4 +1,4 @@
-import { StudentProfile, Transaction } from '@/shared/types';
+import { SettlementBankAccount, StudentProfile, Transaction } from '@/shared/types';
 
 export const EXCHANGE_RATE_ZWL_USD = 333.33;
 
@@ -63,3 +63,13 @@ export const INITIAL_TRANSACTIONS: Transaction[] = [
     batchId: 'ZW-2024-06',
   },
 ];
+
+// Placeholder only — replace with the real settlement account before launch.
+export const WEDUPAY_SETTLEMENT_ACCOUNT: SettlementBankAccount = {
+  bankName: 'CBZ Bank',
+  accountName: 'WeduPay Collections (Pvt) Ltd',
+  accountNumber: '0123 4567 8901 23',
+  branch: 'Kwame Nkrumah, Harare',
+  branchCode: '6101',
+  swiftCode: 'COBZZWHA',
+};

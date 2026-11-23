@@ -41,8 +41,8 @@ export default function FeatureBentoGrid() {
               High-Velocity Infrastructure
             </h3>
             <p className="text-gray-400 text-xs leading-relaxed">
-              Zero lag, zero downtime. Designed for the specific connectivity needs of the
-              Zimbabwe student node.
+              Zero lag, zero downtime. Designed for mobile-first students on low-bandwidth
+              connections.
             </p>
           </div>
           <div className="font-mono text-[10px] text-brand-gold uppercase tracking-widest font-black flex items-center gap-1">

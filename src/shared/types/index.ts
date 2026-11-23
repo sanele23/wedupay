@@ -1,2 +1,2 @@
 export type { Transaction, TransactionStatus } from './transaction';
-export type { StudentProfile, UserRole, PaymentMethod, WalletProvider } from './profile';
+export type { StudentProfile, UserRole, PaymentMethod, WalletProvider, SettlementBankAccount } from './profile';

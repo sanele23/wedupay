@@ -23,10 +23,10 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: {
     template: '%s | WeduPay',
-    default: 'WeduPay — Tuition Payments for BYU-Pathway Zimbabwe',
+    default: 'WeduPay — Tuition Payments for BYU-Pathway Students in Africa',
   },
   description:
-    'Seamless tuition payments for BYU-Pathway students in Zimbabwe. Bridge the gap between local currency and global education with precision.',
+    'Seamless tuition payments for BYU-Pathway students across Africa. Pay with the mobile money or bank account you already use — now live in Zimbabwe.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

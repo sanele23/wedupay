@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Menu, X, LogOut } from 'lucide-react';
 import { useSessionStore } from '@/shared/store/useSessionStore';
+import { Wordmark } from './Wordmark';
 
 type NavSection = 'landing' | 'auth' | 'dashboard' | 'merchant' | 'other';
 
@@ -36,27 +37,24 @@ export default function Navbar() {
       <div className="flex justify-between items-center w-full px-6 md:px-10 max-w-7xl mx-auto h-20">
         {/* Left Side: Brand & Secondary Links */}
         <div className="flex items-center gap-10">
-          <Link
-            href="/"
-            className="font-display text-2xl md:text-3xl font-black tracking-tighter text-black cursor-pointer select-none"
-          >
-            Wedu<span className="text-brand-gold font-medium">Pay</span>
+          <Link href="/" aria-label="WeduPay home">
+            <Wordmark className="text-2xl md:text-3xl text-black" />
           </Link>
 
           {/* Navigation for Landing */}
           {section === 'landing' && (
             <div className="hidden md:flex gap-8">
               <a
+                href="#tuition"
+                className="text-gray-500 font-bold text-xs uppercase tracking-widest hover:text-brand-gold transition-colors duration-200"
+              >
+                Tuition Estimate
+              </a>
+              <a
                 href="#how-it-works"
                 className="text-gray-500 font-bold text-xs uppercase tracking-widest hover:text-brand-gold transition-colors duration-200"
               >
                 How it Works
-              </a>
-              <a
-                href="#rates"
-                className="text-gray-500 font-bold text-xs uppercase tracking-widest hover:text-brand-gold transition-colors duration-200"
-              >
-                Pathway Rates
               </a>
             </div>
           )}
@@ -70,12 +68,12 @@ export default function Navbar() {
               >
                 Student Hub
               </Link>
-              <a
+              {/* <a
                 href="#transactions"
                 className="text-gray-500 font-bold text-xs uppercase tracking-widest hover:text-brand-gold transition-colors duration-200"
               >
                 Ledger History
-              </a>
+              </a> */}
             </div>
           )}
 
@@ -98,20 +96,12 @@ export default function Navbar() {
         {/* Right Side: CTA / Action Buttons */}
         <div className="hidden md:flex items-center gap-4">
           {!isWorkspace ? (
-            <>
-              <Link
-                href="/auth"
-                className="px-6 py-2.5 font-sans text-xs font-bold uppercase tracking-widest border border-brand-border hover:border-black transition-all bg-transparent text-black"
-              >
-                Portal Login
-              </Link>
-              <Link
-                href="/auth"
-                className="px-6 py-3 bg-black text-white font-sans text-xs font-bold uppercase tracking-widest active:scale-95 hover:bg-brand-gold hover:text-black transition-all"
-              >
-                Launch Workspace
-              </Link>
-            </>
+            <Link
+              href="/auth"
+              className="px-6 py-3 bg-black text-white font-sans text-xs font-bold uppercase tracking-widest active:scale-95 hover:bg-brand-gold hover:text-black transition-all"
+            >
+              Log In
+            </Link>
           ) : (
             <>
               <div className="flex items-center gap-2 mr-2 px-3 py-1.5 border border-brand-border bg-gray-50 text-xs font-mono text-gray-500">
@@ -153,26 +143,19 @@ export default function Navbar() {
                 How it Works
               </a>
               <a
-                href="#rates"
+                href="#tuition"
                 onClick={() => setMobileMenuOpen(false)}
                 className="block text-gray-700 font-bold text-xs uppercase tracking-widest hover:text-brand-gold"
               >
-                Pathway Rates
+                Tuition Estimate
               </a>
               <div className="pt-2 flex flex-col gap-2">
                 <Link
                   href="/auth"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full text-center py-2.5 border border-brand-border font-sans text-xs font-bold uppercase tracking-widest hover:border-black transition-all"
-                >
-                  Portal Login
-                </Link>
-                <Link
-                  href="/auth"
-                  onClick={() => setMobileMenuOpen(false)}
                   className="w-full text-center py-3 bg-black text-white font-sans text-xs font-bold uppercase tracking-widest hover:bg-brand-gold hover:text-black transition-all"
                 >
-                  Launch Workspace
+                  Log In
                 </Link>
               </div>
             </>

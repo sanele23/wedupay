@@ -20,7 +20,7 @@ interface PaymentMethodSelectorProps {
 export default function PaymentMethodSelector({ selectedMethod, onSelect }: PaymentMethodSelectorProps) {
   return (
     <fieldset>
-      <legend className="font-mono text-[10px] uppercase tracking-widest text-gray-500 font-black block mb-4">
+      <legend className="font-mono text-[10px] uppercase tracking-widest text-gray-500 font-black block mb-3">
         Step 1: Select Payment Method
       </legend>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -32,14 +32,14 @@ export default function PaymentMethodSelector({ selectedMethod, onSelect }: Paym
               type="button"
               aria-pressed={isSelected}
               onClick={() => onSelect(value)}
-              className={`flex flex-col items-center justify-center border p-6 hover:border-black transition-all group ${
+              className={`flex items-center justify-center gap-3 border p-4 hover:border-black transition-all group ${
                 isSelected ? 'border-black bg-gray-50' : 'border-brand-border'
               }`}
             >
               <Icon
                 size={24}
                 aria-hidden="true"
-                className={`mb-2 transition-colors ${isSelected ? 'text-black' : 'text-gray-400'}`}
+                className={`transition-colors ${isSelected ? 'text-black' : 'text-gray-400'}`}
               />
               <span className="font-mono text-xs uppercase tracking-widest font-bold text-center">{label}</span>
             </button>

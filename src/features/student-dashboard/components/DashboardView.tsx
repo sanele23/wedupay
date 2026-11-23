@@ -7,9 +7,9 @@ import { useSessionStore } from '@/shared/store/useSessionStore';
 import { useRequireRole } from '@/shared/hooks/useRequireRole';
 import ProfileCard from './ProfileCard';
 import BalanceCard from './BalanceCard';
-import RatesInfoCard from './RatesInfoCard';
 import PaymentForm from './PaymentForm';
-import TransactionHistoryTable from './TransactionHistoryTable';
+import { ExchangeRateBadge } from './ExchangeRateBadge';
+import { LedgerHistoryCard } from './LedgerHistoryCard';
 
 function downloadLedgerCsv(rows: { date: string; description: string; amount: number; paymentMethod: string; status: string }[]) {
   const csvContent = [
@@ -74,7 +74,9 @@ export default function DashboardView() {
   };
 
   return (
-    <div className="pt-28 md:pt-36 max-w-7xl mx-auto px-6 md:px-10 py-10 relative">
+    // From lg up the dashboard is a fixed-height shell (viewport minus the 80px navbar);
+    // the ledger and payment panels scroll internally instead of the page.
+    <div className="pt-20 lg:h-dvh max-w-7xl mx-auto px-6 md:px-10 relative flex flex-col">
       {exportSuccess && (
         <div className="fixed top-24 right-6 bg-black text-white p-4 border border-brand-gold font-mono text-xs z-50 flex items-center gap-2 animate-fade-in">
           <Check size={16} className="text-brand-gold" />
@@ -82,42 +84,48 @@ export default function DashboardView() {
         </div>
       )}
 
-      <header className="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-brand-border">
+      <header className="pt-5 pb-4 mb-5 shrink-0 flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-brand-border">
         <div>
-          <h1 className="font-display text-3xl md:text-4xl font-extrabold text-black tracking-tight">
+          <h1 className="font-display text-2xl md:text-3xl font-extrabold text-black tracking-tight">
             Student Dashboard
           </h1>
           <p className="text-gray-500 font-sans text-sm mt-1">
             Manage your BYU-Pathway tuition payments for the Zimbabwe Node.
           </p>
         </div>
-        <div className="bg-[#f4f2fd] border border-brand-border px-5 py-3 relative">
-          <span className="font-mono text-[9px] uppercase text-gray-500 tracking-wider font-bold block">
-            Current Node
-          </span>
-          <span className="font-display text-lg font-bold text-black">{profile.node}</span>
+        <div className="flex gap-3">
+          <ExchangeRateBadge />
+          <div className="bg-[#f4f2fd] border border-brand-border px-4 py-2">
+            <span className="font-mono text-[9px] uppercase text-gray-500 tracking-wider font-bold block">
+              Current Node
+            </span>
+            <span className="font-display text-sm font-bold text-black">{profile.node}</span>
+          </div>
         </div>
       </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-        <div className="lg:col-span-4 space-y-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-6 lg:flex-1 lg:min-h-0">
+        <aside className="lg:col-span-4 flex flex-col gap-4 lg:min-h-0">
           <ProfileCard profile={profile} />
           <BalanceCard profile={profile} onSettleFullBalance={handleSettleFullBalance} />
-          <RatesInfoCard />
-        </div>
+          <LedgerHistoryCard
+            transactions={transactions}
+            onExportClick={handleExportClick}
+            className="max-h-96 lg:max-h-none lg:flex-1 lg:min-h-40"
+          />
+        </aside>
 
-        <div className="lg:col-span-8" id="payment-portal">
+        <div className="lg:col-span-8 lg:min-h-0" id="payment-portal">
           <PaymentForm
             studentId={profile.id}
             amount={payAmountUSD}
             onAmountChange={setPayAmountUSD}
             amountInputRef={amountInputRef}
             onAuthorize={handleAuthorizePayment}
+            className="lg:h-full lg:overflow-y-auto"
           />
         </div>
       </div>
-
-      <TransactionHistoryTable transactions={transactions} onExportClick={handleExportClick} />
     </div>
   );
 }

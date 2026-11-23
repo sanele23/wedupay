@@ -1,5 +1,6 @@
 import { CheckCircle } from 'lucide-react';
-import RateCalculatorCard from './RateCalculatorCard';
+import { TuitionEstimateCard } from './TuitionEstimateCard';
+import { MarketAvailability } from './MarketAvailability';
 
 export default function HeroSection() {
   return (
@@ -14,9 +15,11 @@ export default function HeroSection() {
             Your Pathway to BYU, Simplified.
           </h1>
           <p className="text-gray-600 text-lg max-w-xl font-sans leading-relaxed">
-            Seamless tuition payments for BYU-Pathway students in Zimbabwe. We bridge the gap
-            between local currency and global education with architectural precision.
+            Seamless tuition payments for BYU-Pathway students across Africa. Pay with the mobile
+            money or bank account you already use, and we settle your tuition in USD.
           </p>
+
+          <MarketAvailability />
 
           <div className="flex flex-col sm:flex-row gap-6 pt-4 border-t border-brand-border mt-2">
             <div className="flex items-center gap-2">
@@ -40,7 +43,7 @@ export default function HeroSection() {
           </div>
         </div>
 
-        <RateCalculatorCard />
+        <TuitionEstimateCard />
       </div>
     </section>
   );

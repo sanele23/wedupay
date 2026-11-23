@@ -7,29 +7,21 @@ interface ProfileCardProps {
 
 export default function ProfileCard({ profile }: ProfileCardProps) {
   return (
-    <div className="border border-brand-border bg-white p-6 relative">
-      <div className="flex items-center gap-4 mb-6">
-        <div className="w-16 h-16 border border-brand-border overflow-hidden select-none relative">
-          <Image className="object-cover" alt={profile.name} src={profile.avatarUrl} fill sizes="64px" />
+    <div className="border border-brand-border bg-white p-5 relative shrink-0">
+      <div className="flex items-center gap-4">
+        <div className="w-12 h-12 shrink-0 border border-brand-border overflow-hidden select-none relative">
+          <Image className="object-cover" alt={profile.name} src={profile.avatarUrl} fill sizes="48px" />
         </div>
-        <div>
-          <h2 className="font-display text-xl font-bold text-black leading-tight">{profile.name}</h2>
-          <p className="font-mono text-[10px] uppercase text-gray-400 tracking-widest mt-1">
-            ID: {profile.id}
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+            <h2 className="font-display text-lg font-bold text-black leading-tight">{profile.name}</h2>
+            <span className="shrink-0 font-sans text-[11px] text-green-700 bg-green-50 px-2 py-0.5 font-bold border border-green-200">
+              {profile.status}
+            </span>
+          </div>
+          <p className="font-mono text-[10px] uppercase text-gray-400 tracking-widest mt-1 truncate">
+            ID: {profile.id} · {profile.program}
           </p>
-        </div>
-      </div>
-
-      <div className="space-y-3 pt-4 border-t border-gray-100">
-        <div className="flex justify-between items-center text-xs">
-          <span className="font-mono uppercase text-gray-400 font-bold">Program</span>
-          <span className="font-sans font-bold text-black">{profile.program}</span>
-        </div>
-        <div className="flex justify-between items-center text-xs">
-          <span className="font-mono uppercase text-gray-400 font-bold">Status</span>
-          <span className="font-sans text-green-700 bg-green-50 px-2 py-0.5 font-bold border border-green-200">
-            {profile.status}
-          </span>
         </div>
       </div>
     </div>
