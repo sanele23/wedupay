@@ -5,7 +5,7 @@ import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../../lib/prisma/prisma.service';
 import { Prisma, Role } from '../../generated/prisma/client';
 import { RegisterInput, LoginInput } from './auth.schema';
-
+import * as crypto from 'crypto';
 
 @Injectable()
 export class AuthService {
@@ -90,8 +90,13 @@ export class AuthService {
         return this.issueTokens(user.id, user.role);
     }
 
+    // hasToken method
+    private hashToken(rawToken: string): string {
+        return crypto.createHash('sha256').update(rawToken).digest('hex');
+    }
+
     private async issueTokens(userId: string, role: Role) {
-        const payload = { sub: userId, role };
+        const payload = { sub: userId, role, jti: crypto.randomUUID() };
 
         // Two separate signAsync calls, two separate secrets/expiries pulled from .env via ConfigService.
         // Access tokens are short-lived and sent on every request; refresh tokens are long-lived
@@ -115,11 +120,55 @@ export class AuthService {
             data: {
                 userId,
                 // Never store the raw refresh token - same principle as passwordHash
-                tokenHash: await bcrypt.hash(refreshToken, 12),
+                tokenHash: this.hashToken(refreshToken),
                 expiresAt: new Date(exp * 1000), // JWT exp is in seconds; Date wants milliseconds
             },
         });
 
         return { accessToken, refreshToken };
+    }
+
+    async refresh(rawToken: string) {
+        let payload: { sub: string; role: Role };
+        try {
+            // verifyAsync checks both the signature AND expiry against JWT_REFRESH_SECRET —
+            // this rejects a tampered or expired token before we even query the DB.
+            payload = await this.jwt.verifyAsync(rawToken, {
+                secret: this.config.get('JWT_REFRESH_SECRET'),
+            });
+        } catch {
+            throw new UnauthorizedException('Invalid refresh token');
+        }
+
+        const match = await this.prisma.refreshToken.findUnique({
+            where: { tokenHash: this.hashToken(rawToken) },
+        });
+
+
+        if (!match || match.revokedAt || match.expiresAt < new Date()) {
+            throw new UnauthorizedException('Invalid refresh token');
+        }
+
+        // Rotation: the old token is revoked the moment it's used, so it can't be replayed.
+        await this.prisma.refreshToken.update({
+            where: { id: match.id },
+            data: { revokedAt: new Date() },
+        });
+
+        return this.issueTokens(payload.sub, payload.role);
+    }
+
+    async logout(rawToken: string) {
+        const match = await this.prisma.refreshToken.findUnique({
+            where: { tokenHash: this.hashToken(rawToken) },
+        });
+
+        if (match && !match.revokedAt) {
+            await this.prisma.refreshToken.update({
+            where: { id: match.id },
+            data: { revokedAt: new Date() },
+            });
+        // No error if no match — logging out of an already-invalid session is a no-op, not a failure.
+        }
     }
 }
