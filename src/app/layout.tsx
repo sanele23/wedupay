@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Inter, Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
+import { AuthProvider } from '@/features/auth';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -32,7 +33,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${inter.variable} ${geist.variable} ${geistMono.variable}`}>
-      <body className="min-h-screen flex flex-col bg-white antialiased">{children}</body>
+      <body className="min-h-screen flex flex-col bg-white antialiased">
+    <AuthProvider>{children}</AuthProvider>
+</body>
     </html>
   );
 }

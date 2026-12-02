@@ -52,7 +52,7 @@ export default function DashboardView() {
     }
   }, [prefilledAmountUSD]);
 
-  if (role === 'none') {
+  if (role === null) {
     return null;
   }
 

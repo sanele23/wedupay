@@ -2,23 +2,21 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useSessionStore } from '@/shared/store/useSessionStore';
+import { useAuthStore } from '@/features/auth';
 
 /**
- * Phase 1 stand-in for a real auth guard: redirects to /auth when no mock
- * session role is set. Replace with middleware-based auth once the backend
- * phase lands.
+ * Real auth guard: redirects to /auth when there's no authenticated session.
+ * Replaced the Phase 1 mock-store stand-in now that real login exists.
  */
 export function useRequireRole() {
   const router = useRouter();
-  const role = useSessionStore((state) => state.role);
+  const role = useAuthStore((state) => state.role);
 
   useEffect(() => {
-    // Check once, on mount, rather than reacting to every role change: a role
-    // transitioning to 'none' while this page is mounted always originates
-    // from an explicit logout action, which already owns its own navigation
-    // (see Navbar). Reacting here too would race that navigation.
-    if (useSessionStore.getState().role === 'none') {
+    // Same "check once on mount" reasoning as before: a status transitioning
+    // away from 'authenticated' while this page is mounted always originates
+    // from an explicit logout, which already owns its own navigation.
+    if (useAuthStore.getState().status !== 'authenticated') {
       router.replace('/auth');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

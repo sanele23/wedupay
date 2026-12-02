@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Menu, X, LogOut } from 'lucide-react';
-import { useSessionStore } from '@/shared/store/useSessionStore';
+import { useAuthStore } from '@/features/auth';
 import { Wordmark } from './Wordmark';
 
 type NavSection = 'landing' | 'auth' | 'dashboard' | 'merchant' | 'other';
@@ -21,14 +21,14 @@ export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
-  const logout = useSessionStore((state) => state.logout);
+  const logout = useAuthStore((state) => state.logout);
 
   const section = getNavSection(pathname);
   const isWorkspace = section === 'dashboard' || section === 'merchant';
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     setMobileMenuOpen(false);
-    logout();
+    await logout();
     router.push('/');
   };
 

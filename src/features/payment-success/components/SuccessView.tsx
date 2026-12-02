@@ -84,7 +84,7 @@ export default function SuccessView() {
     setBatchId(`ZW-${year}-${month}`);
   }, []);
 
-  if (role === 'none') {
+  if (role === null) {
     return null;
   }
 

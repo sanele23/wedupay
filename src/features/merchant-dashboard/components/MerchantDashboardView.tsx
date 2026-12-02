@@ -19,7 +19,7 @@ export default function MerchantDashboardView() {
   const [clearingTxnId, setClearingTxnId] = useState<string | null>(null);
   const [successToast, setSuccessToast] = useState<string | null>(null);
 
-  if (role === 'none') {
+  if (role === null) {
     return null;
   }
 
